@@ -12,94 +12,93 @@
         .controls-panel { flex: 1; min-width: 350px; max-width: 400px; }
         .map-panel { flex: 2.5; padding: 15px; }
         
-        label { font-size: 14px; color: #475569; font-weight: 600; margin-top: 15px; display: block; }
-        select, input { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-family: 'Poppins'; outline: none; box-sizing: border-box; }
-        input[readonly] { background: #e2e8f0; color: #0ea5e9; font-weight: bold; }
+        label { font-size: 14px; font-weight: 600; color: #475569; margin-top: 15px; display: block; }
+        select, input[type="text"] { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 15px; box-sizing: border-box; }
         
-        button { background: #dc2626; color: white; border: none; padding: 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 25px; width: 100%; font-size: 16px; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
-        button:hover { background: #b91c1c; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.2); transform: translateY(-2px); }
+        button { background: #2563eb; color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 25px; transition: 0.3s; }
+        button:hover { background: #1d4ed8; transform: translateY(-2px); }
         
-        .gps-btn { background: #0ea5e9; margin-top: 10px; padding: 10px; font-size: 14px; }
-        .gps-btn:hover { background: #0284c7; }
+        .gps-btn { background: #f59e0b; margin-top: 10px; color: #fff; }
+        .gps-btn:hover { background: #d97706; }
         
-        .or-divider { text-align: center; margin: 15px 0 5px 0; font-size: 12px; font-weight: bold; color: #94a3b8; text-transform: uppercase; }
+        .graph-container { margin-top: 30px; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+        .graph-container img { max-width: 100%; border-radius: 8px; }
         
-        .result-section { margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
-        .hosp-card.best { background: #ecfdf5; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.1); border: 1px solid #a7f3d0; border-left: 5px solid #10b981; padding: 15px; border-radius: 8px; }
-        .best h4 { color: #059669; margin: 0 0 8px 0; font-size: 20px; }
-        .time-highlight { color: #059669; font-size: 16px; font-weight: bold; }
+        .result-box { background: #ecfdf5; border: 1px solid #10b981; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .result-box h3 { color: #047857; margin: 0 0 10px 0; }
         
-        .map-wrapper { width: 100%; height: 100%; min-height: 500px; border-radius: 12px; overflow: hidden; border: 2px solid #e2e8f0; }
-        .badge { background: #f59e0b; color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 15px; }
-        .graph-img { width: 100%; border-radius: 8px; margin-top: 15px; border: 1px solid #e2e8f0; }
-        
-        #gps-status { color: #0ea5e9; font-size: 12px; font-weight: bold; display: block; margin-top: 5px; text-align: center; }
+        #gps-status { font-size: 13px; font-weight: 600; color: #10b981; margin-top: 5px; text-align: center; }
     </style>
 </head>
 <body>
 
-    <h2 class="header">🚨 Smart Ambulance AI Command Center</h2>
-    
+    <h2 class="header">🚨 AI Emergency Dispatch System</h2>
+
     <div class="dashboard-container">
         
         <div class="panel controls-panel">
-            <div class="badge">LIVE DISPATCH SYSTEM</div>
-            
-            <form action="/predict" method="post">
+            <h3 style="margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">Dispatch Settings</h3>
+            <form method="POST" action="/predict">
                 
-                <label>📍 Enter Manual Location:</label>
-                <input type="text" id="manual_loc" name="manual_loc" placeholder="E.g., Borivali, Mumbai" value="{{ manual_loc|default('') }}">
+                <label>📍 Emergency Location</label>
+                <input type="text" id="manual_loc" name="manual_loc" placeholder="e.g. Dadar, Andheri" value="{{ manual_loc }}">
                 
-                <div class="or-divider">— OR —</div>
+                <button type="button" class="gps-btn" onclick="getLocation()">📡 Auto-Fetch GPS</button>
+                <div id="gps-status"></div>
+                
+                <input type="hidden" id="lat" name="lat">
+                <input type="hidden" id="lng" name="lng">
 
-                <button type="button" class="gps-btn" onclick="getLocation()">🛰️ Auto-Fetch Live GPS</button>
-                <span id="gps-status"></span>
-                
-                <input type="hidden" name="lat" id="lat">
-                <input type="hidden" name="lng" id="lng">
-
-                <label>⛈️ Weather Condition:</label>
+                <label>🌧️ Weather Conditions</label>
                 <select name="rain">
-                    <option value="0" {% if selected_rain == 0 %}selected{% endif %}>Clear Sky</option>
-                    <option value="1" {% if selected_rain == 1 %}selected{% endif %}>Heavy Rain</option>
+                    <option value="0" {% if selected_rain == 0 %}selected{% endif %}>Clear / No Rain</option>
+                    <option value="1" {% if selected_rain == 1 %}selected{% endif %}>Heavy Raining</option>
                 </select>
 
-                <label>🕒 Time of Day:</label>
+                <label>🕒 Time of Day</label>
                 <select name="peak_hour">
                     <option value="0" {% if selected_peak == 0 %}selected{% endif %}>Normal Hours</option>
-                    <option value="1" {% if selected_peak == 1 %}selected{% endif %}>Peak Office Hours</option>
+                    <option value="1" {% if selected_peak == 1 %}selected{% endif %}>Rush Hour (Traffic)</option>
                 </select>
-                
-                <button type="submit">FIND FASTEST ROUTE</button>
+
+                <button type="submit">🚀 Find Optimal Route</button>
             </form>
 
-            {% if best %}
-            <div class="result-section">
-                <h3 style="color: #475569; margin-bottom: 10px; font-size: 16px;">AI Recommendation:</h3>
-                <div class="hosp-card best">
-                    <h4>🏥 {{ best.name }}</h4>
-                    <div style="display: flex; justify-content: space-between; font-size: 14px;">
-                        <span>Est. Time: <span class="time-highlight">{{ best.time }} mins</span></span>
-                        <span>Distance: <b style="color: #1e293b;">{{ best.dist }} km</b></span>
-                    </div>
-                </div>
-                
-                {% if plot_url %}
-                <img src="data:image/png;base64,{{ plot_url }}" class="graph-img">
-                {% endif %}
+            {% if plot_url %}
+            <div class="graph-container">
+                <img src="data:image/png;base64,{{ plot_url }}" alt="AI Traffic Graph">
             </div>
             {% endif %}
         </div>
 
         <div class="panel map-panel">
-            <h3 style="color: #1e293b; margin-top: 0; margin-bottom: 15px;">📡 Live Route Surveillance</h3>
-            <div class="map-wrapper">
-                {% if map_html %}
-                    {{ map_html | safe }}
+            <div style="height: 100%; display: flex; flex-direction: column;">
+                {% if results %}
+                    <div class="result-box">
+                        <h3>✅ Dispatch Recommended: {{ best.name }}</h3>
+                        <p style="margin: 0;"><strong>Estimated ETA:</strong> {{ best.time }} mins | <strong>Distance:</strong> {{ best.dist }} km</p>
+                    </div>
+                    
+                    <div style="flex-grow: 1; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1;">
+                        {{ map_html|safe }}
+                    </div>
+
+                    <div style="margin-top: 25px; text-align: center;">
+                        <img src="data:image/png;base64,{{ optimal_plot_url }}" alt="Hospital Comparison Graph" style="max-width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;">
+                    </div>
+
+                    <div style="margin-top: 25px; background: #f8fafc; padding: 20px; border-radius: 12px; border-left: 5px solid #10b981;">
+                        <h4 style="margin-top: 0; color: #0f172a; font-weight: 700;">🧠 Algorithms & Tech Used:</h4>
+                        <ul style="margin-bottom: 0; padding-left: 20px; color: #334155; line-height: 1.6;">
+                            <li><strong>Routing Algorithm:</strong> Used <b>Contraction Hierarchies (Optimized Dijkstra's)</b> via the OSRM API to calculate absolute shortest physical road paths avoiding water/buildings.</li>
+                            <li><strong>Traffic AI:</strong> Used a <b>Bayesian Network</b> (Probabilistic AI) to predict real-time traffic density based on weather (Rain) and time (Peak Hours).</li>
+                            <li><strong>Optimization Logic:</strong> Custom Cost Function <code>[Total ETA = Base Route Time + (Base Time × AI Traffic Penalty)]</code> dynamically selects the fastest reachable hospital.</li>
+                        </ul>
+                    </div>
+
                 {% else %}
-                    <div style="display: flex; height: 100%; align-items: center; justify-content: center; color: #64748b; flex-direction: column; background: #f8fafc;">
-                        <span style="font-size: 40px; margin-bottom: 15px;">🗺️</span>
-                        <p>Awaiting dispatch data. Enter location or use GPS to search.</p>
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8fafc; border-radius: 12px; border: 2px dashed #cbd5e1; color: #64748b;">
+                    <p>Awaiting dispatch data. Enter location or use GPS to search.</p>
                     </div>
                 {% endif %}
             </div>
@@ -116,11 +115,9 @@
                 status.innerHTML = "Fetching satellites... ⏳";
                 navigator.geolocation.getCurrentPosition(function(position) {
                     
-                    // Hidden boxes mein real location daal di
                     document.getElementById("lat").value = position.coords.latitude;
                     document.getElementById("lng").value = position.coords.longitude;
                     
-                    // Manual box ko lock kar diya aur message daal diya
                     manualBox.value = "📍 Live GPS Activated";
                     manualBox.readOnly = true;
                     
